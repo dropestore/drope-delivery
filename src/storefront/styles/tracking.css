@@ -1,0 +1,676 @@
+/*
+ * Acompanhamento do pedido (#/pedido, #/acompanhar e a página): o desenho do
+ * SaaS (storefront/order-confirmation.blade.php e order-tracking.blade.php).
+ * O cartão com o mascote vem de mascot.css (.dd-trk-hero, .dd-bag-stage).
+ *
+ * Celular: blocos um embaixo do outro, com 16px entre eles. Computador e
+ * tablet: uma coluna central de 512px (o tamanho de um celular, como o SaaS),
+ * com a barra alinhada a ela; a faixa da confirmação ocupa a largura toda.
+ */
+
+/* ── Barra: voltar e "Pedido #123" com o nome da loja ───────────────────── */
+
+.dd-trk-bar {
+    gap: 12px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    border-bottom-color: var(--dd-line-2);
+}
+
+.dd-trk-bar > .dd-icon-btn:first-child {
+    margin: -6px -10px;
+    color: var(--dd-muted);
+}
+
+.dd-trk-bar__text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.dd-trk-bar__title {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--dd-ink);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.dd-trk-bar__sub {
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--dd-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* ── Estrutura ──────────────────────────────────────────────────────────── */
+
+.dd-track__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 64px 16px;
+}
+
+.dd-track__merged .dd-empty__title {
+    max-width: 360px;
+}
+
+.dd-track__merged .dd-btn {
+    margin-top: 4px;
+}
+
+.dd-track__col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.dd-trk-done + .dd-track__col {
+    margin-top: 16px;
+}
+
+/* Extensões logo depois do pedido (Slots order_confirmation: Raspadinha, Roleta, App...):
+   uma embaixo da outra, com o mesmo respiro (o .dd-slot some do layout). */
+.dd-track__ext {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Cartão de pagamento do gateway (PRO: .dd-track__cardpay). */
+.dd-track__cardpay {
+    padding: 16px;
+}
+
+.dd-track__cardpay .dd-btn {
+    margin-top: 12px;
+}
+
+@media (min-width: 640px) {
+    .dd-track__col,
+    .dd-track__loading,
+    .dd-track > .dd-empty {
+        width: 100%;
+        max-width: 512px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .dd-trk-bar {
+        padding-left: max(16px, calc((100% - 512px) / 2 + 16px));
+        padding-right: max(16px, calc((100% - 512px) / 2 + 16px));
+    }
+}
+
+/* ── Confirmação: faixa na cor da loja com o check ──────────────────────── */
+
+.dd-trk-done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 24px;
+    background: var(--dd-a-light);
+    text-align: center;
+}
+
+/* Na tela por cima da loja, a faixa vai de ponta a ponta (sem o respiro do corpo). */
+.dd-screen__body > .dd-track .dd-trk-done {
+    margin: -16px -16px 0;
+}
+
+.dd-trk-done__check {
+    display: block;
+    width: 80px;
+    height: 80px;
+    margin-bottom: 16px;
+    animation: dd-trk-pop 0.5s ease-out both;
+}
+
+.dd-trk-done__check svg {
+    width: 100%;
+    height: 100%;
+    stroke: var(--dd-a);
+}
+
+.dd-trk-done__mark {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    animation: dd-trk-draw 0.4s 0.4s ease-out forwards;
+}
+
+@keyframes dd-trk-pop {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes dd-trk-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.dd-trk-done__title {
+    margin: 0 0 4px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.33;
+    color: var(--dd-ink);
+}
+
+.dd-trk-done__number {
+    margin-bottom: 12px;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--dd-a-large);
+}
+
+.dd-trk-done__eta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.43;
+    color: var(--dd-ink-3);
+}
+
+.dd-trk-done__eta svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+.dd-trk-done__eta strong {
+    font-weight: 700;
+    color: var(--dd-ink);
+}
+
+.dd-trk-done__status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+}
+
+/* ── Cartão com o mascote (o resto em mascot.css) ───────────────────────── */
+
+.dd-trk-hero .dd-trk-status {
+    margin: 0;
+}
+
+.dd-trk-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--dd-muted);
+}
+
+.dd-live-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--dd-ok);
+    animation: dd-live 1.8s ease-in-out infinite;
+}
+
+/* ── Cartões brancos (Histórico, Detalhes/Resumo) ───────────────────────── */
+
+.dd-trk-card {
+    overflow: hidden;
+    border: 1px solid #f3f4f6;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.dd-trk-card__head {
+    margin: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    color: var(--dd-ink);
+}
+
+.dd-trk-card__pad {
+    padding: 16px;
+}
+
+/* Histórico: bolinhas ligadas por uma linha; a última na cor da loja. */
+.dd-trk-history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dd-trk-history__item {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    padding-bottom: 20px;
+}
+
+.dd-trk-history__item:last-child {
+    padding-bottom: 0;
+}
+
+.dd-trk-history__item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    bottom: 2px;
+    left: 5.5px;
+    width: 1px;
+    background: var(--dd-line-2);
+}
+
+.dd-trk-history__dot {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-top: 2px;
+    border-radius: 999px;
+    background: #d1d5db;
+}
+
+.dd-trk-history__item.is-last .dd-trk-history__dot {
+    background: var(--dd-a);
+    box-shadow: 0 0 0 3px var(--dd-a-soft);
+}
+
+.dd-trk-history__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dd-trk-history__name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--dd-ink-3);
+}
+
+.dd-trk-history__item.is-last .dd-trk-history__name {
+    color: var(--dd-ink);
+}
+
+.dd-trk-history__at {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--dd-faint);
+}
+
+.dd-trk-history__empty {
+    padding: 16px 0;
+    font-size: 14px;
+    color: var(--dd-faint);
+    text-align: center;
+}
+
+/* Itens */
+.dd-trk-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dd-trk-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+}
+
+.dd-trk-item + .dd-trk-item {
+    border-top: 1px solid var(--dd-bg-softer);
+}
+
+.dd-trk-item__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dd-trk-item__name {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--dd-ink);
+}
+
+.dd-trk-item__kind {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dd-a-text);
+}
+
+.dd-trk-item__extra,
+.dd-trk-item__obs {
+    font-size: 12px;
+    line-height: 1.25;
+    color: var(--dd-faint);
+}
+
+.dd-trk-item__obs {
+    font-style: italic;
+}
+
+.dd-trk-item__right {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.dd-trk-item__qty {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--dd-muted);
+}
+
+.dd-trk-item__price {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--dd-ink);
+}
+
+/* Taxa extra (embalagem, serviço...): linha à parte, sem quantidade, como no painel. */
+.dd-trk-item.is-fee {
+    align-items: center;
+    border-top: 1px solid var(--dd-bg-softer);
+}
+
+.dd-trk-item__fee {
+    display: inline-block;
+    margin-left: 2px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--dd-a-soft);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    vertical-align: 1px;
+    color: var(--dd-a-text);
+}
+
+/* Valores: rodapé cinza */
+.dd-trk-totals {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 12px 16px;
+    border-top: 1px solid #f3f4f6;
+    background: var(--dd-bg-softer);
+}
+
+.dd-trk-totals > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--dd-ink-3);
+}
+
+.dd-trk-totals dt,
+.dd-trk-totals dd {
+    margin: 0;
+}
+
+.dd-trk-totals dd {
+    text-align: right;
+}
+
+.dd-trk-totals > .is-discount {
+    color: var(--dd-ok-ink, #16a34a);
+}
+
+.dd-trk-totals > .is-total {
+    padding-top: 4px;
+    border-top: 1px solid var(--dd-line-2);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 24px;
+    color: var(--dd-ink);
+}
+
+.dd-trk-totals > .is-pay {
+    padding-top: 2px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--dd-muted);
+}
+
+.dd-trk-totals > .is-pay dd {
+    font-weight: 600;
+}
+
+.dd-trk-totals__state {
+    font-weight: 400;
+}
+
+/* Onde e para quem */
+.dd-trk-where {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.dd-trk-where__label {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    line-height: 16px;
+    text-transform: uppercase;
+    color: var(--dd-muted);
+}
+
+.dd-trk-where__text {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--dd-ink-2);
+    overflow-wrap: anywhere;
+}
+
+.dd-trk-where__sub {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--dd-muted);
+}
+
+/* ── Pagamento recebido ─────────────────────────────────────────────────── */
+
+.dd-trk-paid {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #bbf7d0;
+    border-radius: 16px;
+    background: #f0fdf4;
+}
+
+.dd-trk-paid__icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #22c55e;
+    color: #ffffff;
+}
+
+.dd-trk-paid__icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.dd-trk-paid__title {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #14532d;
+}
+
+.dd-trk-paid__text {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #15803d;
+}
+
+/* ── Botões ─────────────────────────────────────────────────────────────── */
+
+.dd-track__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dd-track__actions:not(:has(> :not([style*='display: none']))) {
+    display: none;
+}
+
+.dd-trk-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        opacity 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.dd-trk-btn svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+
+.dd-trk-btn--wa {
+    border-color: #25d366;
+    background: #25d366;
+    color: #ffffff;
+}
+
+.dd-trk-btn--wa:hover {
+    opacity: 0.9;
+}
+
+.dd-trk-btn--track {
+    border-color: var(--dd-a);
+    background: #ffffff;
+    color: var(--dd-a-text);
+}
+
+.dd-trk-btn--track:hover {
+    background: var(--dd-a-faint);
+}
+
+.dd-trk-btn--line {
+    border-color: #25d366;
+    background: #ffffff;
+    color: #15803d;
+}
+
+.dd-trk-btn--line:hover {
+    background: #f0fdf4;
+}
+
+.dd-trk-btn:focus-visible,
+.dd-trk-link:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--dd-a-soft);
+}
+
+.dd-track__footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding-bottom: 8px;
+}
+
+.dd-trk-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--dd-muted);
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.dd-trk-link:hover {
+    color: var(--dd-ink-2);
+}
+
+.dd-trk-link--copy {
+    font-size: 13px;
+}
+
+.dd-trk-link svg {
+    width: 16px;
+    height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dd-trk-done__check,
+    .dd-trk-done__mark,
+    .dd-live-dot {
+        animation: none;
+    }
+
+    .dd-trk-done__mark {
+        stroke-dashoffset: 0;
+    }
+}

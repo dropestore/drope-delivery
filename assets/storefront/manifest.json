@@ -1,0 +1,12 @@
+{
+  "main.ts": {
+    "file": "storefront-Bv_ktnml.js",
+    "name": "storefront",
+    "src": "main.ts",
+    "isEntry": true
+  },
+  "style.css": {
+    "file": "storefront-C29EQATs.css",
+    "src": "style.css"
+  }
+}

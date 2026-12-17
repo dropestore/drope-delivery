@@ -1,0 +1,424 @@
+/*
+ * Meus pedidos (#/pedidos) e Promoções (#/promos): o desenho do SaaS
+ * (storefront/orders.blade.php e promos.blade.php). No computador ficam na
+ * coluna central das páginas do SaaS (.dd-pagecol, layer.css).
+ */
+
+/* ── Meus pedidos ───────────────────────────────────────────────────────── */
+
+.dd-orders-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 0 56px; /* + os 16px do corpo: 56px abaixo da barra, como o SaaS */
+    text-align: center;
+}
+
+.dd-orders-empty__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    margin-bottom: 24px;
+    border-radius: 999px;
+    background: var(--dd-a-light);
+    color: var(--dd-a);
+}
+
+.dd-orders-empty__icon svg {
+    width: 40px;
+    height: 40px;
+}
+
+.dd-orders-empty__title {
+    margin-bottom: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--dd-ink);
+}
+
+.dd-orders-empty__text {
+    max-width: 320px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--dd-muted);
+}
+
+.dd-orders-empty__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 32px;
+    border-radius: 999px;
+    background: var(--dd-a);
+    color: var(--dd-a-on);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.15s ease;
+}
+
+.dd-orders-empty__btn:hover {
+    opacity: 0.9;
+}
+
+.dd-orders-empty__btn:focus-visible,
+.dd-order__btn:focus-visible,
+.dd-coupon__copy:focus-visible,
+.dd-coupon__use:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--dd-a-soft);
+}
+
+.dd-orders {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.dd-order {
+    overflow: hidden;
+    border: 1px solid #f3f4f6;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.dd-order__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 16px 12px;
+}
+
+.dd-order__titles {
+    min-width: 0;
+}
+
+.dd-order__number {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--dd-ink);
+}
+
+.dd-order__when {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--dd-faint);
+}
+
+/* Situação: a cor do status a 8% no fundo e no texto (um pouco mais escura, para ler). */
+.dd-order__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--dd-bg-soft);
+    color: var(--dd-ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.33;
+    white-space: nowrap;
+}
+
+@supports (color: color-mix(in srgb, red 50%, white)) {
+    .dd-order__status {
+        background: color-mix(in srgb, var(--dd-status, #6b7280) 8%, #ffffff);
+        color: color-mix(in srgb, var(--dd-status, #6b7280) 80%, #000000);
+    }
+
+    .dd-orders-empty__icon {
+        background: color-mix(in srgb, var(--dd-a) 12%, #ffffff);
+    }
+}
+
+.dd-order__dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--dd-status, #6b7280);
+}
+
+.dd-order__items {
+    margin: 0 16px 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--dd-bg-softer);
+    font-size: 14px;
+    line-height: 1.43;
+    color: var(--dd-ink-2);
+}
+
+.dd-order__items > p + p {
+    margin-top: 4px;
+}
+
+.dd-order__more {
+    font-size: 12px;
+    color: var(--dd-faint);
+}
+
+.dd-order__total {
+    padding: 0 16px 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dd-ink);
+}
+
+.dd-order__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 16px 16px;
+}
+
+.dd-order__btn {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 2px solid var(--dd-a);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--dd-a-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.43;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.dd-order__btn:hover {
+    background: var(--dd-a-faint);
+}
+
+.dd-order__btn.is-primary {
+    background: var(--dd-a);
+    color: var(--dd-a-on);
+}
+
+.dd-order__btn.is-primary:hover {
+    opacity: 0.9;
+}
+
+.dd-orders-note {
+    margin-top: 16px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--dd-muted);
+}
+
+.dd-orders-note .dd-link {
+    margin-left: 6px;
+    font-size: 12px;
+}
+
+/* ── Promoções ──────────────────────────────────────────────────────────── */
+
+.dd-promos__page {
+    padding-top: 8px;
+}
+
+.dd-promos__page > .dd-slot + .dd-promos__coupons,
+.dd-promos__page > * + .dd-promos__coupons {
+    margin-top: 24px;
+}
+
+.dd-promos__title {
+    margin-bottom: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--dd-ink);
+}
+
+.dd-promos__empty {
+    padding: 24px;
+    border: 1px solid #f3f4f6;
+    border-radius: 16px;
+    background: #ffffff;
+    text-align: center;
+}
+
+.dd-promos__empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    border-radius: 999px;
+    background: var(--dd-bg-soft);
+    color: var(--dd-faint);
+}
+
+.dd-promos__empty-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.dd-promos__empty p {
+    font-size: 14px;
+    color: var(--dd-muted);
+}
+
+.dd-promos__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+@media (min-width: 768px) {
+    .dd-promos__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Cupom: borda tracejada na cor da loja, o valor grande e o código com "Copiar". */
+.dd-coupon {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 16px;
+    border: 2px dashed var(--dd-a);
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.dd-coupon.is-out {
+    opacity: 0.6;
+}
+
+.dd-coupon__type {
+    margin-bottom: 4px;
+    font-size: 12px;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--dd-muted);
+}
+
+.dd-coupon__value {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.33;
+    color: var(--dd-a-large);
+}
+
+.dd-coupon__desc {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.43;
+    color: var(--dd-ink-3);
+}
+
+.dd-coupon__until {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--dd-faint);
+}
+
+.dd-coupon__code-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.dd-coupon__code {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: var(--dd-bg-soft);
+    color: var(--dd-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-align: center;
+    overflow-wrap: anywhere;
+    -webkit-user-select: all;
+    user-select: all;
+}
+
+.dd-coupon__copy {
+    flex: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: #1f2937;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.33;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.dd-coupon__copy:hover {
+    background: var(--dd-ink-2);
+}
+
+/*
+ * Rodapé: "N usos restantes" (como o SaaS) e, à direita, "Usar cupom" (do
+ * WordPress: guarda o cupom para o checkout), discreto para o cartão continuar
+ * com a cara do SaaS.
+ */
+.dd-coupon__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.dd-coupon__left {
+    font-size: 12px;
+    color: var(--dd-faint);
+}
+
+.dd-coupon__use {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 32px;
+    margin-left: auto;
+    margin-right: -4px;
+    padding: 4px;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--dd-a-text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.dd-coupon__use svg {
+    width: 16px;
+    height: 16px;
+}
+
+.dd-coupon__use:hover:not(:disabled) {
+    background: var(--dd-a-faint);
+}
+
+.dd-coupon__use:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

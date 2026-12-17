@@ -1,0 +1,56 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "drope-delivery/cart-button",
+	"title": "Botão da sacola",
+	"category": "drope-delivery",
+	"icon": "cart",
+	"description": "Mostra a sacola com a quantidade de itens e leva ao pedido.",
+	"keywords": [
+		"sacola",
+		"carrinho",
+		"pedido",
+		"botão",
+		"botao",
+		"drope"
+	],
+	"textdomain": "drope-delivery",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"textAlign": {
+			"type": "string"
+		},
+		"accentColor": {
+			"type": "string"
+		},
+		"radius": {
+			"type": "number"
+		},
+		"inheritFont": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false,
+		"color": {
+			"background": true,
+			"text": false
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"example": {
+		"attributes": {}
+	},
+	"editorScript": "drope-delivery-blocks",
+	"editorStyle": [
+		"drope-delivery-storefront",
+		"drope-delivery-blocks-editor"
+	]
+}

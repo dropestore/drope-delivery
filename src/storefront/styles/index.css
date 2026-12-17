@@ -1,0 +1,14 @@
+/*
+ * CSS da loja online. O build (build/vite.storefront.config.ts) põe escopo
+ * em toda regra: só vale dentro de .dd-sf, com peso de dois ids.
+ * O CSS dos pagamentos (Pix e cartão) vem do módulo de Pagamentos.
+ */
+@import './base.css';
+@import './choice.css';
+@import './store.css';
+@import './layer.css';
+@import './checkout.css';
+@import './profile.css';
+@import './pages.css';
+@import './mascot.css';
+@import './tracking.css';

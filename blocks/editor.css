@@ -1,0 +1,100 @@
+/* Blocos do DROPE Delivery: só no editor (painel lateral e prévia). */
+
+.dd-blocks-help {
+	margin: 0 0 12px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #646970;
+}
+
+.dd-blocks-placeholder.components-placeholder {
+	min-height: 140px;
+	border-radius: 12px;
+}
+
+.dd-blocks-placeholder .components-placeholder__label svg {
+	color: #f86a00;
+}
+
+.dd-blocks-loading {
+	position: relative;
+	min-height: 96px;
+}
+
+.dd-blocks-loading__previous {
+	opacity: 0.35;
+	transition: opacity 0.2s;
+}
+
+.dd-blocks-loading__box {
+	min-height: 140px;
+	border-radius: 12px;
+	background: linear-gradient(90deg, #f2f3f5 0%, #e8eaed 50%, #f2f3f5 100%);
+	background-size: 200% 100%;
+	animation: dd-blocks-shimmer 1.2s linear infinite;
+}
+
+.dd-blocks-loading > .components-spinner {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	margin: -9px 0 0 -9px;
+}
+
+@keyframes dd-blocks-shimmer {
+	from {
+		background-position: 200% 0;
+	}
+	to {
+		background-position: -200% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dd-blocks-loading__box {
+		animation: none;
+	}
+}
+
+/* "Usar a fonte do tema" (mesma regra do site: Assets::embedsCss). */
+.dd-embed--theme-font :is(.dd-sf, #dd_#dd_) {
+	font-family: inherit;
+}
+
+/* Cor do texto do bloco Horários (mesma regra do site: Assets::embedsCss). */
+.dd-embed--hours.has-text-color :is(.dd-sf, #dd_#dd_) {
+	color: inherit;
+	--dd-ink: currentColor;
+	--dd-ink-2: currentColor;
+	--dd-ink-3: color-mix(in srgb, currentColor 82%, transparent);
+	--dd-muted: color-mix(in srgb, currentColor 72%, transparent);
+}
+
+.dd-embed--hours.has-text-color :is(.dd-sf, #dd_#dd_) .dd-hours :is(th, td) {
+	border-bottom-color: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+/* Bloco com @container da loja dentro de um grupo flex (mesma regra do site: Assets::embedsCss). */
+.is-layout-flex > .dd-embed:is(.dd-embed--app, .dd-embed--products, .dd-embed--categories) {
+	width: 100%;
+	align-self: stretch;
+}
+
+/* Colunas escolhidas no bloco Produtos: N a partir de 768px de largura, até 2 abaixo (mesma regra do site: Assets::embedsCss). */
+.dd-embed-cols-1 :is(.dd-sf, #dd_#dd_) .dd-grid {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+:is(.dd-embed-cols-2, .dd-embed-cols-3, .dd-embed-cols-4) :is(.dd-sf, #dd_#dd_) .dd-grid {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container dd (min-width: 768px) {
+	.dd-embed-cols-3 :is(.dd-sf, #dd_#dd_) .dd-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.dd-embed-cols-4 :is(.dd-sf, #dd_#dd_) .dd-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}

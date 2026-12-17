@@ -1,0 +1,54 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "drope-delivery/tracking",
+	"title": "Acompanhar pedido",
+	"category": "drope-delivery",
+	"icon": "location",
+	"description": "O cliente acompanha cada etapa do pedido em tempo real.",
+	"keywords": [
+		"acompanhar",
+		"pedido",
+		"rastrear",
+		"status",
+		"entrega",
+		"drope"
+	],
+	"textdomain": "drope-delivery",
+	"attributes": {
+		"accentColor": {
+			"type": "string"
+		},
+		"radius": {
+			"type": "number"
+		},
+		"inheritFont": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"color": {
+			"background": true,
+			"text": false
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"example": {
+		"attributes": {}
+	},
+	"editorScript": "drope-delivery-blocks",
+	"editorStyle": [
+		"drope-delivery-storefront",
+		"drope-delivery-blocks-editor"
+	]
+}

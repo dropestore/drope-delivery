@@ -1,0 +1,1431 @@
+/*
+ * Sacola ("Minha Sacola"), checkout e pagamento: o desenho do SaaS
+ * (resources/views/storefront/cart.blade.php e checkout.blade.php).
+ *
+ *  - Sacola: faixas brancas de ponta a ponta (itens, "Peça também", resumo),
+ *    "Esvaziar sacola" e a barra "Ir para o checkout" presa embaixo.
+ *  - Checkout e pagamento: abas Sacola / Checkout / Pagamento em cima,
+ *    cartões brancos (16px, sombra leve) e o botão largo embaixo.
+ *  - No computador é página inteira, na largura da janela, como no SaaS.
+ */
+
+/* ── Abas (checkout e pagamento) ────────────────────────────────────────── */
+
+.dd-co__tabs {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: flex;
+    align-items: stretch;
+    flex: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.dd-co__tab {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 12px 4px 10px;
+    border-bottom: 2px solid transparent;
+    color: var(--dd-faint);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    transition: color 0.15s ease;
+}
+
+.dd-co__tab svg {
+    width: 20px;
+    height: 20px;
+}
+
+.dd-co__tab:hover:not(:disabled) {
+    color: var(--dd-muted);
+}
+
+.dd-co__tab.is-active,
+.dd-co__tab.is-active:hover {
+    color: var(--dd-a-text);
+    border-bottom-color: var(--dd-a);
+}
+
+.dd-co__tab:disabled {
+    cursor: not-allowed;
+}
+
+.dd-co__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 48px;
+    color: var(--dd-faint);
+    transition: color 0.15s ease;
+}
+
+.dd-co__close:hover {
+    color: var(--dd-ink-3);
+}
+
+.dd-co__close svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* ── Corpo ──────────────────────────────────────────────────────────────── */
+
+.dd-screen__body.dd-co__body {
+    padding: 0;
+}
+
+.dd-co__alerts {
+    padding: 12px 16px 0;
+}
+
+.dd-co__alerts .dd-alert {
+    margin: 0 0 8px;
+}
+
+.dd-co__alerts .dd-alert:last-child {
+    margin-bottom: 0;
+}
+
+/* Cartões do checkout e do pagamento (bg-white rounded-2xl p-4 shadow-sm, um embaixo do outro com 20px). */
+.dd-co__cards {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 16px 16px 24px;
+}
+
+.dd-co__cards > .dd-alert,
+.dd-co__cards > .dd-field-error,
+.dd-co__cards > .dd-hint {
+    margin: -8px 0 0;
+}
+
+.dd-co__section {
+    padding: 16px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.dd-co__title,
+.dd-co__section .dd-block-title {
+    display: block;
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+    color: var(--dd-ink-2);
+}
+
+.dd-co__title .dd-muted {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dd-co__note,
+.dd-co__question {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--dd-muted);
+}
+
+.dd-co__note {
+    margin: 0;
+}
+
+/* Campos como os do SaaS: rótulo pequeno e cinza, campo de 12px de canto. */
+.dd-co .dd-field {
+    margin-bottom: 16px;
+}
+
+.dd-co .dd-field:last-child {
+    margin-bottom: 0;
+}
+
+.dd-co .dd-label {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--dd-muted);
+}
+
+.dd-co .dd-label .dd-muted {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--dd-faint);
+}
+
+.dd-co .dd-input {
+    min-height: 46px;
+    padding: 12px 16px;
+    border-radius: 12px;
+}
+
+.dd-co .dd-input:focus {
+    box-shadow: 0 0 0 3px var(--dd-a-soft);
+}
+
+.dd-co .dd-select {
+    padding-right: 40px;
+}
+
+.dd-co .dd-input-wrap--money .dd-input {
+    padding-left: 44px;
+}
+
+.dd-co .dd-hint {
+    margin-top: 12px;
+    color: var(--dd-faint);
+}
+
+@media (min-width: 768px) and (hover: hover) {
+    .dd-co .dd-input {
+        font-size: 14px;
+    }
+}
+
+/* ── 1. Minha Sacola ────────────────────────────────────────────────────── */
+
+.dd-bag__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    text-align: center;
+}
+
+.dd-bag__empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 24px;
+    border-radius: 999px;
+    background: var(--dd-a-light);
+    color: var(--dd-a-text);
+}
+
+.dd-bag__empty-icon svg {
+    width: 44px;
+    height: 44px;
+}
+
+.dd-bag__empty-title {
+    margin-bottom: 8px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--dd-ink);
+}
+
+.dd-bag__empty-text {
+    max-width: 260px;
+    margin-bottom: 32px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--dd-faint);
+}
+
+.dd-btn.dd-bag__empty-btn {
+    min-height: 52px;
+    padding: 14px 32px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Sacola vazia: a navegação de baixo aparece por cima; o fim da página fica livre. */
+.dd-co.is-bag.is-empty .dd-co__body {
+    padding-bottom: calc(var(--dd-nav-h) + 16px);
+}
+
+.dd-cart {
+    margin-top: 12px;
+    background: #ffffff;
+}
+
+.dd-cart__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+}
+
+.dd-cart__item + .dd-cart__item {
+    border-top: 1px solid #f9fafb;
+}
+
+.dd-cart__img {
+    width: 72px;
+    height: 72px;
+    flex: none;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.dd-img-empty.dd-cart__img svg {
+    width: 28px;
+    height: 28px;
+    min-width: 0;
+    min-height: 0;
+}
+
+.dd-cart__info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.dd-cart__name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.375;
+    color: var(--dd-ink);
+}
+
+.dd-cart__opts {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--dd-faint);
+}
+
+.dd-cart__obs {
+    margin-top: 2px;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--dd-faint);
+}
+
+.dd-cart__price {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--dd-a-text);
+}
+
+.dd-cart__item.has-error .dd-cart__name {
+    color: var(--dd-err-ink);
+}
+
+.dd-cart__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex: none;
+}
+
+.dd-cart__remove {
+    margin-right: -4px;
+    padding: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ef4444;
+    transition: color 0.15s ease;
+}
+
+.dd-cart__remove:hover {
+    color: #dc2626;
+}
+
+.dd-bag__notes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 16px 0;
+}
+
+.dd-bag__notes > .dd-alert {
+    margin: 0;
+}
+
+/* "Peça também": cartões de 128px que rolam de lado (o cross-sell do SaaS). */
+.dd-upsell {
+    margin-top: 24px;
+}
+
+.dd-upsell__title {
+    margin-bottom: 12px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dd-ink-2);
+}
+
+.dd-upsell__track {
+    display: flex;
+    gap: 12px;
+    padding: 0 16px 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 16px;
+    scrollbar-width: none;
+}
+
+.dd-upsell__track::-webkit-scrollbar {
+    display: none;
+}
+
+.dd-upsell__item {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 128px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    scroll-snap-align: start;
+}
+
+.dd-upsell__media {
+    display: block;
+    height: 96px;
+    background: var(--dd-bg-soft);
+}
+
+.dd-upsell__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dd-upsell__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: 8px;
+}
+
+.dd-upsell__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--dd-ink);
+}
+
+.dd-upsell__price {
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dd-a-text);
+}
+
+.dd-upsell__add {
+    width: 100%;
+    margin-top: auto;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--dd-a);
+    color: var(--dd-a-on);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    transition: opacity 0.15s ease;
+}
+
+.dd-upsell__add:active {
+    opacity: 0.8;
+}
+
+/* Resumo (faixa branca) */
+.dd-bag__summary {
+    margin-top: 12px;
+    padding: 16px;
+    background: #ffffff;
+}
+
+.dd-bag__summary-title {
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--dd-faint);
+}
+
+.dd-bag__summary dl {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dd-bag__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--dd-ink-2);
+}
+
+.dd-bag__row dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.dd-bag__row.is-soft,
+.dd-bag__row.is-soft dd {
+    color: var(--dd-faint);
+    font-weight: 400;
+}
+
+.dd-bag__row.is-total {
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
+    align-items: center;
+}
+
+.dd-bag__row.is-total dt {
+    font-weight: 800;
+    color: var(--dd-ink);
+}
+
+.dd-bag__row.is-total dd {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--dd-a-text);
+}
+
+.dd-bag__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 24px;
+    padding: 12px 16px 24px;
+}
+
+.dd-bag__more,
+.dd-bag__clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    font-size: 14px;
+    transition: color 0.15s ease;
+}
+
+.dd-bag__more {
+    font-weight: 700;
+    color: var(--dd-a-text);
+}
+
+.dd-bag__more svg {
+    width: 16px;
+    height: 16px;
+}
+
+.dd-bag__clear {
+    font-weight: 500;
+    color: var(--dd-faint);
+}
+
+.dd-bag__clear:hover {
+    color: #ef4444;
+}
+
+/* ── 2. Checkout ────────────────────────────────────────────────────────── */
+
+/* Tipo de pedido (e o "Quando?" do PRO): botões de borda dupla, como no SaaS. */
+.dd-segment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dd-segment__item {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 90px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 2px solid var(--dd-line-2);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--dd-muted);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.dd-segment__item > span {
+    display: inline-flex;
+}
+
+.dd-segment__item svg {
+    width: 16px;
+    height: 16px;
+}
+
+.dd-segment__item:hover {
+    border-color: #d1d5db;
+}
+
+.dd-segment__item.is-on,
+.dd-segment__item.is-on:hover {
+    border-color: var(--dd-a);
+    background: var(--dd-a-faint);
+    color: var(--dd-a-text);
+}
+
+.dd-segment__item:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--dd-a-soft);
+}
+
+.dd-segment--small {
+    margin-top: 10px;
+}
+
+.dd-co__eta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dd-muted);
+}
+
+.dd-co__eta svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Endereços salvos: o mesmo cartão de escolha. */
+.dd-addresses > [role='radiogroup'] {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.dd-address {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 12px 2px 2px;
+    border: 2px solid #f3f4f6;
+    border-radius: 12px;
+    background: #ffffff;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.dd-address:hover {
+    border-color: var(--dd-line-2);
+}
+
+.dd-address.is-on,
+.dd-address.is-on:hover {
+    border-color: var(--dd-a);
+    background: var(--dd-a-faint);
+}
+
+.dd-address__pick {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.dd-address__pick:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--dd-a-soft);
+}
+
+.dd-address__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dd-address__line {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dd-ink);
+}
+
+.dd-address__sub {
+    font-size: 12px;
+    color: var(--dd-muted);
+}
+
+.dd-address__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex: none;
+}
+
+.dd-address__actions .dd-link {
+    font-size: 12px;
+}
+
+.dd-addresses .dd-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.dd-addresses .dd-btn--ghost {
+    border-radius: 12px;
+}
+
+.dd-address-form .dd-link {
+    margin-top: 4px;
+}
+
+.dd-co__zonefee {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--dd-ok-bg);
+    font-size: 14px;
+    color: var(--dd-ok-ink);
+}
+
+.dd-co__zonefee strong {
+    font-weight: 700;
+}
+
+.dd-store-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #f3f4f6;
+    border-radius: 12px;
+    background: var(--dd-bg-softer);
+}
+
+.dd-store-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--dd-a-light);
+    color: var(--dd-a-text);
+}
+
+.dd-store-card__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--dd-muted);
+}
+
+.dd-store-card__text strong {
+    font-size: 14px;
+    color: var(--dd-ink);
+}
+
+/* Cupom: "CÓDIGO" + "Aplicar" na cor da loja. */
+.dd-coupon-form {
+    display: flex;
+    gap: 8px;
+}
+
+.dd-coupon-form .dd-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.dd-coupon-form .dd-btn {
+    flex: none;
+    min-height: 46px;
+    min-width: 88px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dd-coupon-applied {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--dd-ok-bg);
+    color: var(--dd-ok-ink);
+}
+
+.dd-coupon-applied__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+}
+
+.dd-co__section .dd-check-row {
+    margin-top: 12px;
+}
+
+/* ── 3. Pagamento ───────────────────────────────────────────────────────── */
+
+.dd-paygroup + .dd-paygroup {
+    margin-top: 12px;
+}
+
+.dd-paygroup__title {
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--dd-faint);
+}
+
+/* Formas de pagamento: 3 por linha, ícone em cima e o nome embaixo (iguais às do SaaS).
+   A forma de extensão (WooCommerce, gateways) entra igual, com o ícone que vier. */
+.dd-methods {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.dd-method {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 72px;
+    padding: 12px 6px;
+    border: 2px solid #f3f4f6;
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--dd-ink-2);
+    text-align: center;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.dd-method:hover {
+    border-color: var(--dd-line-2);
+}
+
+.dd-method.is-on,
+.dd-method.is-on:hover {
+    border-color: var(--dd-a);
+    background: var(--dd-a-faint);
+}
+
+.dd-method:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--dd-a-soft);
+}
+
+.dd-method__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: var(--dd-ink-2);
+}
+
+.dd-method.is-on .dd-method__icon {
+    color: var(--dd-a-text);
+}
+
+.dd-method__icon > span {
+    display: inline-flex;
+}
+
+.dd-method__icon svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.5;
+}
+
+.dd-method__img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.dd-method__label {
+    max-width: 100%;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--dd-ink-2);
+    overflow-wrap: anywhere;
+}
+
+.dd-method__hint {
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--dd-faint);
+}
+
+/* Avisos da forma escolhida. */
+.dd-payinfo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    font-size: 13px;
+    color: var(--dd-ink-3);
+}
+
+.dd-payinfo > span:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dd-payinfo strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dd-ink);
+}
+
+.dd-payinfo__icon {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--dd-bg-soft);
+    color: var(--dd-ink-3);
+}
+
+.dd-payinfo__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Pix: o cartão verde do SaaS. */
+.dd-payinfo--pix {
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    box-shadow: none;
+    font-size: 12px;
+    color: #16a34a;
+}
+
+.dd-payinfo--pix strong {
+    color: #166534;
+}
+
+.dd-payinfo--pix .dd-payinfo__icon {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.dd-payinfo--wallet {
+    margin-bottom: 4px;
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    box-shadow: none;
+    color: var(--dd-ok-ink);
+}
+
+.dd-payinfo--wallet .dd-payinfo__icon {
+    background: #dcfce7;
+    color: var(--dd-ok-ink);
+}
+
+.dd-payinfo--form {
+    display: block;
+}
+
+.dd-payinfo--form .dd-check-row {
+    margin-top: 12px;
+}
+
+.dd-payext__mount {
+    min-width: 0;
+}
+
+.dd-card-form {
+    margin-top: 8px;
+}
+
+/* Resumo do pedido (cartão no topo do pagamento). */
+.dd-co__summary .dd-co__title,
+.dd-co__summary .dd-block-title {
+    margin-bottom: 8px;
+}
+
+.dd-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dd-summary__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--dd-muted);
+}
+
+.dd-summary__row dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--dd-ink);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.dd-summary__row dd.is-free,
+.dd-summary__row.is-discount dt,
+.dd-summary__row.is-discount dd {
+    color: var(--dd-ok);
+}
+
+.dd-summary__total {
+    align-items: center;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.dd-summary__total dt {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--dd-ink);
+}
+
+.dd-summary__total dd {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--dd-a-text);
+}
+
+.dd-summary.is-loading dd {
+    opacity: 0.5;
+}
+
+.dd-co__summary .dd-alert {
+    margin: 10px 0 0;
+}
+
+/* "Usar meu saldo" (só para quem a loja reconheceu neste aparelho) */
+.dd-wallet {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 2px solid #f3f4f6;
+    border-radius: 12px;
+    background: #ffffff;
+    font: inherit;
+    color: var(--dd-ink-3);
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.dd-wallet.is-on {
+    border-color: var(--dd-ok);
+    background: #f0fdf4;
+}
+
+.dd-wallet:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--dd-a-soft);
+}
+
+.dd-wallet__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--dd-ok-bg);
+    color: var(--dd-ok-ink);
+}
+
+.dd-wallet.is-on .dd-wallet__icon {
+    background: #ffffff;
+}
+
+.dd-wallet__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.dd-wallet__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.dd-wallet__text strong {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--dd-ink);
+}
+
+.dd-switch {
+    position: relative;
+    flex: none;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--dd-line-2);
+    transition: background-color 0.15s ease;
+}
+
+.dd-switch__knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.25);
+    transition: transform 0.15s ease;
+}
+
+.dd-wallet.is-on .dd-switch {
+    background: var(--dd-ok);
+}
+
+.dd-wallet.is-on .dd-switch__knob {
+    transform: translateX(18px);
+}
+
+/* ── Pé: o botão largo ──────────────────────────────────────────────────── */
+
+.dd-screen__foot.dd-co__foot {
+    padding: 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    border-top-color: #f3f4f6;
+}
+
+.dd-co.is-bag .dd-screen__foot.dd-co__foot {
+    padding-top: 12px;
+}
+
+.dd-btn.dd-co__go {
+    display: flex;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: normal;
+}
+
+.dd-btn.dd-co__go svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Sacola: a barra da loja ("Ir para o checkout" ... total). */
+.dd-btn.dd-co__go.is-bar {
+    justify-content: space-between;
+    border-radius: 17.6px;
+}
+
+.dd-btn.dd-co__go.is-bar > span {
+    font-weight: 600;
+}
+
+.dd-btn.dd-co__go.is-bar > strong {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sem forma de pagamento escolhida: apagado como no SaaS, mas o toque ainda explica o que falta. */
+.dd-btn.dd-co__go.is-waiting {
+    opacity: 0.45;
+}
+
+/* ── Confirmar pedido ───────────────────────────────────────────────────── */
+
+/* No celular sobe de baixo (como no SaaS); no computador fica no meio. */
+.dd-modal--dialog.dd-confirm-modal {
+    align-items: flex-end;
+    padding: 0;
+}
+
+.dd-confirm-modal > .dd-modal__panel {
+    max-width: 448px;
+    border-radius: 24px 24px 0 0;
+    box-shadow:
+        0 20px 25px -5px rgba(0, 0, 0, 0.1),
+        0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    animation: dd-sheet-up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 640px) {
+    .dd-modal--dialog.dd-confirm-modal {
+        align-items: center;
+        padding: 16px;
+    }
+
+    .dd-confirm-modal > .dd-modal__panel {
+        border-radius: 24px;
+        animation: dd-pop 0.2s ease-out;
+    }
+}
+
+.dd-confirm {
+    padding: 24px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+/* A barra só aparece no computador. */
+.dd-confirm__bar {
+    display: none;
+}
+
+/*
+ * No computador é página, não janela (só o produto abre em janela, decisão do
+ * dono): cobre o pagamento com o fundo da loja, a barra com o voltar no alto
+ * e o cartão de 448px no meio da altura (o tamanho da janela do SaaS).
+ */
+@media (min-width: 768px) {
+    .dd-modal--dialog.dd-confirm-modal {
+        align-items: stretch;
+        padding: 0;
+    }
+
+    .dd-confirm-modal > .dd-modal__backdrop {
+        display: none;
+    }
+
+    .dd-confirm-modal > .dd-modal__panel {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        border-radius: 0;
+        background: var(--dd-bg-softer);
+        box-shadow: none;
+        animation: dd-fade 0.15s ease-out;
+    }
+
+    .dd-confirm__bar {
+        display: flex;
+    }
+
+    .dd-confirm__body {
+        display: flex;
+        flex: 1 0 auto;
+        flex-direction: column;
+        justify-content: center;
+        padding: 24px 16px 40px;
+    }
+
+    .dd-confirm__card {
+        width: 100%;
+        max-width: 448px;
+        margin: 0 auto;
+        padding: 24px;
+        border: 1px solid #f3f4f6;
+        border-radius: 24px;
+        background: #ffffff;
+    }
+
+    /* O título vai na barra; o do cartão fica só para o leitor de tela (é ele que nomeia a página). */
+    .dd-confirm__card > .dd-confirm__title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+.dd-confirm__title {
+    margin-bottom: 16px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--dd-ink);
+}
+
+.dd-confirm__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.dd-confirm__list > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.dd-confirm__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--dd-bg-soft);
+    color: var(--dd-muted);
+}
+
+.dd-confirm__icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.dd-confirm__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dd-confirm__text > span {
+    font-size: 12px;
+    color: var(--dd-faint);
+}
+
+.dd-confirm__text > strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--dd-ink);
+    overflow-wrap: anywhere;
+}
+
+.dd-confirm__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--dd-bg-softer);
+}
+
+.dd-confirm__total span {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dd-ink-2);
+}
+
+.dd-confirm__total strong {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--dd-a-text);
+}
+
+.dd-confirm__note {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--dd-muted);
+}
+
+.dd-confirm .dd-alert {
+    margin: 12px 0 0;
+}
+
+.dd-confirm__actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.dd-confirm__actions .dd-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dd-confirm__actions .dd-btn--ghost {
+    border: 2px solid var(--dd-line-2);
+    color: var(--dd-ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dd-wallet,
+    .dd-switch,
+    .dd-switch__knob,
+    .dd-method,
+    .dd-segment__item,
+    .dd-co__tab {
+        transition: none;
+    }
+}

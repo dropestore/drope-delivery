@@ -1,0 +1,14 @@
+[
+    { "key": "hamburguer", "name": "Hambúrguer", "hint": "Hamburgueria" },
+    { "key": "pizza", "name": "Pizza", "hint": "Pizzaria" },
+    { "key": "japones", "name": "Japonês", "hint": "Temakeria e sushi" },
+    { "key": "acai", "name": "Açaí", "hint": "Açaiteria" },
+    { "key": "lanches", "name": "Lanches", "hint": "Lanchonete e pastelaria" },
+    { "key": "doces", "name": "Doces", "hint": "Doceria e confeitaria" },
+    { "key": "sorvete", "name": "Sorvete", "hint": "Sorveteria" },
+    { "key": "cafe", "name": "Café", "hint": "Cafeteria e padaria" },
+    { "key": "marmita", "name": "Marmita", "hint": "Restaurante e marmitaria" },
+    { "key": "churrasco", "name": "Churrasco", "hint": "Churrasco e espetinho" },
+    { "key": "bebidas", "name": "Bebidas", "hint": "Adega e bebidas" },
+    { "key": "saudavel", "name": "Saudável", "hint": "Saudável e saladas" }
+]

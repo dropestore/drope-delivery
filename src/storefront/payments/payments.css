@@ -1,0 +1,448 @@
+/*
+ * Pagamentos na loja: tela "Pague com PIX" (online ou da chave da loja).
+ * Mesmo visual da loja do SaaS (checkout.blade.php / manual-pix.blade.php).
+ * O formulário de cartão é do gateway (DROPE Delivery PRO, com o CSS dele).
+ *
+ * O build da loja põe escopo em toda regra (só vale dentro de .dd-sf).
+ * Cores: --dd-accent, --dd-accent-contrast e --dd-accent-text da loja;
+ * --dd-pay-accent num elemento pai troca só a cor daqui.
+ *
+ * Sem color-mix() (celulares mais antigos): o fundo claro na cor da loja é
+ * uma camada (::before) com opacidade, por cima de branco.
+ */
+
+.dd-pay {
+    --dd-pay-a: var(--dd-pay-accent, var(--dd-accent, #ff7e01));
+    --dd-pay-on-a: var(--dd-accent-contrast, #ffffff);
+    --dd-pay-a-text: var(--dd-accent-text, var(--dd-pay-a));
+    --dd-pay-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+.dd-pay,
+.dd-pay *,
+.dd-pay *::before,
+.dd-pay *::after {
+    box-sizing: border-box;
+}
+
+/* O tema não pode mostrar o que está escondido (as regras daqui pesam mais que [hidden]). */
+.dd-pay [hidden],
+.dd-pay[hidden] {
+    display: none !important;
+}
+
+.dd-pay {
+    position: relative;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid #fed7aa;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff8f0, #ffffff);
+    color: #111827;
+    font-family: var(--dd-font, inherit);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.dd-pay p,
+.dd-pay h3 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+/* Fundo claro na cor da loja (15% no ícone, 8% nos quadros). */
+.dd-pay-tint {
+    position: relative;
+    z-index: 0;
+    background: #ffffff;
+}
+
+.dd-pay-tint::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--dd-pay-a);
+    opacity: var(--dd-pay-tint, 0.08);
+    pointer-events: none;
+}
+
+.dd-pay-svg {
+    display: block;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+}
+
+/* ── Cabeçalho ─────────────────────────────────────────────────────────── */
+
+.dd-pay-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dd-pay-icon {
+    --dd-pay-tint: 0.15;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 12px;
+}
+
+.dd-pay-icon .dd-pay-icon-pix {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--dd-pay-a);
+}
+
+.dd-pay-titles {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.dd-pay .dd-pay-title {
+    color: #111827;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.dd-pay .dd-pay-subtitle {
+    margin-top: 0.125rem;
+    color: #6b7280;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+/* ── Valor ─────────────────────────────────────────────────────────────── */
+
+.dd-pay-amount {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.dd-pay .dd-pay-amount-label {
+    color: var(--dd-pay-a-text);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.dd-pay .dd-pay-amount-value {
+    margin-top: 0.25rem;
+    color: #111827;
+    font-size: 1.875rem;
+    font-weight: 900;
+    line-height: 2.25rem;
+}
+
+/* ── Contagem ──────────────────────────────────────────────────────────── */
+
+.dd-pay-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border-radius: 12px;
+}
+
+.dd-pay-timer .dd-pay-timer-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--dd-pay-a);
+}
+
+.dd-pay .dd-pay-timer-text {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+}
+
+.dd-pay-timer-label {
+    color: #4b5563;
+}
+
+.dd-pay-timer-value {
+    color: var(--dd-pay-a-text);
+    font-family: var(--dd-pay-mono);
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.75rem;
+}
+
+/* ── Prazo vencido ─────────────────────────────────────────────────────── */
+
+.dd-pay-expired {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    background: #fef2f2;
+    text-align: center;
+}
+
+.dd-pay .dd-pay-expired-title {
+    color: #b91c1c;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+}
+
+.dd-pay .dd-pay-expired-text {
+    margin-top: 0.125rem;
+    color: #ef4444;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.dd-pay-expired .dd-pay-btn {
+    margin-top: 0.75rem;
+}
+
+.dd-pay .dd-pay-error {
+    margin-top: 0.5rem;
+    color: #dc2626;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+}
+
+.dd-pay .dd-pay-error:empty {
+    display: none;
+}
+
+/* ── Botões ────────────────────────────────────────────────────────────── */
+
+.dd-pay button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    font-family: inherit;
+    letter-spacing: normal;
+    text-decoration: none;
+    text-shadow: none;
+    text-transform: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dd-pay button:focus-visible {
+    outline: 2px solid var(--dd-pay-a);
+    outline-offset: 2px;
+}
+
+.dd-pay button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.dd-pay-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background: var(--dd-pay-a);
+    color: var(--dd-pay-on-a);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    transition:
+        background-color 0.15s ease,
+        filter 0.15s ease;
+}
+
+.dd-pay-btn:hover:not(:disabled) {
+    filter: brightness(0.95);
+}
+
+.dd-pay .dd-pay-btn.is-copied {
+    background: #22c55e;
+    color: #ffffff;
+}
+
+/* ── Copia e cola ──────────────────────────────────────────────────────── */
+
+.dd-pay-code {
+    margin-top: 1rem;
+}
+
+.dd-pay .dd-pay-label {
+    margin-bottom: 0.5rem;
+    color: #6b7280;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.dd-pay-code-box {
+    margin-bottom: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #f9fafb;
+}
+
+.dd-pay .dd-pay-code-text {
+    color: #374151;
+    font-family: var(--dd-pay-mono);
+    font-size: 11px;
+    line-height: 1.625;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    -webkit-user-select: all;
+    user-select: all;
+}
+
+.dd-pay-code > :not(.dd-pay-label):not(.dd-pay-code-box):not(.dd-pay-btn) {
+    margin-top: 0.75rem;
+}
+
+/* ── QR Code ───────────────────────────────────────────────────────────── */
+
+.dd-pay-qr {
+    margin-top: 1rem;
+}
+
+.dd-pay .dd-pay-qr-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #4b5563;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+    transition: background-color 0.15s ease;
+}
+
+.dd-pay .dd-pay-qr-toggle:hover {
+    background: #f9fafb;
+}
+
+.dd-pay-qr-panel {
+    display: none;
+    margin-top: 0.75rem;
+    text-align: center;
+}
+
+.dd-pay-qr.is-open .dd-pay-qr-panel {
+    display: block;
+}
+
+.dd-pay .dd-pay-qr-label {
+    display: none;
+    margin-bottom: 0.75rem;
+}
+
+.dd-pay-qr-box {
+    display: inline-block;
+    max-width: 100%;
+    padding: 1rem;
+    border: 2px solid #f3f4f6;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    line-height: 0;
+    vertical-align: top;
+}
+
+.dd-pay-qr-box svg,
+.dd-pay-qr-box img {
+    display: block;
+    width: 13rem;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Computador: o QR fica sempre à vista, sem o botão. */
+@media (min-width: 768px) {
+    .dd-pay .dd-pay-qr-toggle {
+        display: none;
+    }
+
+    .dd-pay-qr-panel {
+        display: block;
+        margin-top: 0;
+    }
+
+    .dd-pay .dd-pay-qr-label {
+        display: block;
+    }
+}
+
+/* ── Rodapé ────────────────────────────────────────────────────────────── */
+
+.dd-pay-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f3f4f6;
+    color: #9ca3af;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.dd-pay-footer span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dd-pay-footer span:empty {
+    display: none;
+}
+
+.dd-pay .dd-pay-hint {
+    margin-top: 0.75rem;
+    color: #6b7280;
+    font-size: 11px;
+    line-height: 1.625;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dd-pay-btn,
+    .dd-pay .dd-pay-qr-toggle {
+        transition: none;
+    }
+}
