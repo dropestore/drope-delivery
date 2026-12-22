@@ -27,6 +27,7 @@ use DropeDelivery\Database\DB;
 use DropeDelivery\Realtime\Pulse;
 use DropeDelivery\Support\Date;
 use DropeDelivery\Support\ValidationException;
+use DropeDelivery\Wallet\Identity;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -69,6 +70,8 @@ final class OrderMerge {
 				return array(
 					'id'             => (int) $o['id'],
 					'order_number'   => (int) $o['order_number'],
+					// Nome diferente com o mesmo telefone: a janela avisa antes de juntar pedidos de duas pessoas.
+					'other_name'     => self::fold( $o['customer_name'] ) !== self::fold( $target['customer_name'] ) ? (string) $o['customer_name'] : null,
 					'created_at'     => Date::iso( $o['created_at'] ),
 					'status'         => $status['name'] ?? null,
 					'status_color'   => $status['color'] ?? null,
@@ -92,6 +95,20 @@ final class OrderMerge {
 			},
 			$rows
 		);
+	}
+
+	/**
+	 * Os dois pedidos saíram do mesmo aparelho? O telefone é só digitado: quem pede com o número de outra pessoa
+	 * (ou com um número que mudou de dono) não pode receber o link do pedido dela porque a loja juntou os dois.
+	 * O device_id é um uuid guardado no navegador e nunca sai numa resposta pública.
+	 */
+	public static function sameDevice( array $a, array $b ): bool {
+		$device = Identity::device( $a['device_id'] ?? null );
+		return '' !== $device && hash_equals( $device, Identity::device( $b['device_id'] ?? null ) );
+	}
+
+	private static function fold( $name ): string {
+		return remove_accents( mb_strtolower( trim( (string) $name ) ) );
 	}
 
 	/** Por que não dá para juntar $source em $target (null = dá). */
@@ -202,7 +219,6 @@ final class OrderMerge {
 				$meta['merged_into'] = array(
 					'id'           => $targetId,
 					'order_number' => (int) $t['order_number'],
-					'token'        => (string) $t['token'],
 				);
 				DB::query( 'orders' )->where( 'id', $sourceId )->update(
 					array(
@@ -245,14 +261,13 @@ final class OrderMerge {
 				OrderEditor::changed( $targetId, 'merge' );
 				OrderEditor::deleted( $sourceId );
 				$sourceToken = (string) $s['token'];
-				$targetToken = (string) $t['token'];
 				DB::afterCommit(
-					static function () use ( $targetId, $sourceId, $sourceToken, $targetToken ): void {
+					static function () use ( $targetId, $sourceId, $sourceToken ): void {
 						$row = Orders::find( $targetId );
 						$src = Orders::find( $sourceId );
 						if ( null !== $src ) {
-							// A página de acompanhamento do pedido que saiu pode levar o cliente ao novo.
-							Pulse::order( $sourceToken, Orders::pulseData( $src ) + array( 'merged_into' => $targetToken ) );
+							// Só avisa que mudou: a página relê o pedido, e a REST decide se diz para onde ele foi.
+							Pulse::order( $sourceToken, Orders::pulseData( $src ) );
 						}
 						if ( null === $row ) {
 							return;

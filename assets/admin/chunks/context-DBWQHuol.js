@@ -1,0 +1,1 @@
+import{r}from"../app-D_hHspiO.js";const s=r.createContext(null);function i(){const t=r.useContext(s);if(!t)throw new Error("useSettings precisa estar dentro de <SettingsContext.Provider>.");return t}function c(t,e){return t[e]??Object.entries(t).find(([n])=>n.startsWith(`${e}.`))?.[1]}function u(t,e){return!!t[e]?.set}export{s as S,c as f,u as s,i as u};

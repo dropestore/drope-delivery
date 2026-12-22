@@ -4,7 +4,10 @@
  * importação, o importador troca pelos novos, que mostram a mesma coisa. Desfazer a importação volta os posts que
  * a troca mudou.
  *
- * Widgets e construtores (ex.: dados do Elementor) a troca não alcança: para eles o núcleo continua registrando os
+ * A troca só mexe no texto, nunca dentro de uma tag: o shortcode novo tem aspas, e num atributo (title="[...]") elas
+ * fechariam o valor e o resto do texto viraria atributo (onmouseover=...). E nada depois da troca filtra o HTML.
+ *
+ * Widgets, construtores (ex.: dados do Elementor) e atributos a troca não alcança: para eles o núcleo continua registrando os
  * nomes velhos, mas só em site que veio do 2.x (Integrations\Shortcodes, com Source::found()).
  *
  * @package DropeDelivery
@@ -55,15 +58,32 @@ final class LegacyShortcodes {
 			if ( ! str_contains( $content, '[' . $old ) ) {
 				continue;
 			}
-			$content = (string) preg_replace_callback(
-				'/' . get_shortcode_regex( array( $old ) ) . '/',
-				static function ( array $m ) use ( $new ): string {
-					return ( '[' === $m[1] && ']' === $m[6] ) ? $m[0] : $new;
-				},
-				$content
+			$regex   = '/' . get_shortcode_regex( array( $old ) ) . '/';
+			$changed = self::inText(
+				$content,
+				static fn ( string $text ): string => (string) preg_replace_callback(
+					$regex,
+					static function ( array $m ) use ( $new ): string {
+						return ( '[' === $m[1] && ']' === $m[6] ) ? $m[0] : $new;
+					},
+					$text
+				)
 			);
+			// [nome]...[/nome] com tags no meio: trocar só o começo deixaria o fim à mostra. Fica o velho, que ainda funciona.
+			if ( substr_count( $changed, '[/' . $old . ']' ) === substr_count( self::inText( $changed, '__return_empty_string' ), '[/' . $old . ']' ) ) {
+				$content = $changed;
+			}
 		}
 		return $content;
+	}
+
+	/** Aplica $change só ao texto entre as tags (e os comentários) do HTML. */
+	private static function inText( string $content, callable $change ): string {
+		$out = '';
+		foreach ( wp_html_split( $content ) as $part ) {
+			$out .= '' === $part || '<' === $part[0] ? $part : $change( $part );
+		}
+		return $out;
 	}
 
 	/**
@@ -107,7 +127,7 @@ final class LegacyShortcodes {
 			$content = (string) $post->post_content;
 			$old     = $content;
 			foreach ( self::MAP as $tag => $new ) {
-				$content = str_replace( $new, '[' . $tag . ']', $content );
+				$content = self::inText( $content, static fn ( string $text ): string => str_replace( $new, '[' . $tag . ']', $text ) );
 			}
 			if ( $content !== $old && self::save( $id, $content ) ) {
 				++$count;
@@ -147,7 +167,7 @@ final class LegacyShortcodes {
 	/**
 	 * Grava o conteúdo pelo WordPress (revisão, ganchos e cache como numa edição).
 	 *
-	 * O texto é o que já estava no post, só com o nome do shortcode trocado: o filtro de HTML de quem não tem
+	 * O HTML é o que já estava no post (a troca só mexe no texto entre as tags): o filtro de HTML de quem não tem
 	 * unfiltered_html (administrador de um site da rede) não pode cortar o resto (ex.: o iframe de um mapa).
 	 */
 	private static function save( int $id, string $content ): bool {

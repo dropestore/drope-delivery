@@ -53,7 +53,7 @@ defined( 'ABSPATH' ) || exit;
 							</div>
 							<p class="dd-order__total" dd-text="$store.dd.money(o.total)"></p>
 							<div class="dd-order__actions">
-								<a class="dd-order__btn" dd-bind:href="'#/acompanhar/' + (o.merged_into ? o.merged_into.token : o.token)" dd-text="o.merged_into ? 'Ver pedido nº ' + o.merged_into.number : (o.status.done ? 'Detalhes do pedido' : 'Acompanhar pedido')"></a>
+								<a class="dd-order__btn" dd-show="!o.merged_into || o.merged_into.token" dd-bind:href="'#/acompanhar/' + (o.merged_into ? o.merged_into.token : o.token)" dd-text="o.merged_into ? 'Ver pedido nº ' + o.merged_into.number : (o.status.done ? 'Detalhes do pedido' : 'Acompanhar pedido')"></a>
 								<button type="button" class="dd-order__btn is-primary" dd-show="canReorder(o)" dd-on:click="reorder(o)">Repetir pedido</button>
 								<?php Slots::render( 'orders_item' ); ?>
 							</div>

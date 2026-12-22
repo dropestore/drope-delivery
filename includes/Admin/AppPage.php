@@ -159,8 +159,10 @@ final class AppPage {
 		// Chrome mostraria o mesmo erro do lado de lá.
 		$leaveNoTransition = 'addEventListener("pageswap",function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.skipTransition()}});';
 
-		// Busca a primeira tela enquanto o JavaScript ainda carrega.
-		$prefetch = '(function(){try{var b=window.DropeDeliveryBoot,h=location.hash.replace(/^#/,""),u=h.charAt(0)==="/"?h:b.homePath,i=u.indexOf("?"),p=i<0?u:u.slice(0,i),q=i<0?"":u.slice(i+1),r=b.rest.root,x=r.replace(/\/?$/,"/")+"panel"+(r.indexOf("?")>-1?"&":"?")+"path="+encodeURIComponent(p)+(q?"&"+q:"");window.DropeDeliveryInitial={url:u,promise:fetch(x,{credentials:"same-origin",headers:{"X-WP-Nonce":b.rest.nonce,Accept:"application/json"}}).then(function(res){return res.json().then(function(body){return{status:res.status,body:body}})}).catch(function(){return null})}}catch(e){}})();';
+		// Busca a primeira tela enquanto o JavaScript ainda carrega. A query do endereço (depois do #) vem de qualquer
+		// link: vai fechada em screen_query (como em src/admin/lib/panel.ts), nunca solta na URL da REST, onde
+		// "rest_route" e "_method" fariam o WordPress atender outra rota com o nonce de quem abriu.
+		$prefetch = '(function(){try{var b=window.DropeDeliveryBoot,h=location.hash.replace(/^#/,""),u=h.charAt(0)==="/"?h:b.homePath,i=u.indexOf("?"),p=i<0?u:u.slice(0,i),q=i<0?"":u.slice(i+1),r=b.rest.root,x=r.replace(/\/?$/,"/")+"panel"+(r.indexOf("?")>-1?"&":"?")+"path="+encodeURIComponent(p)+(q?"&screen_query="+encodeURIComponent(q):"");window.DropeDeliveryInitial={url:u,promise:fetch(x,{credentials:"same-origin",headers:{"X-WP-Nonce":b.rest.nonce,Accept:"application/json"}}).then(function(res){return res.json().then(function(body){return{status:res.status,body:body}})}).catch(function(){return null})}}catch(e){}})();';
 
 		// O documento é próprio (sem o wp_head), mas as tags de script e de estilo saem pelas funções do
 		// WordPress (wp_print_inline_script_tag, wp_print_script_tag, wp_print_styles), como pede o wordpress.org.

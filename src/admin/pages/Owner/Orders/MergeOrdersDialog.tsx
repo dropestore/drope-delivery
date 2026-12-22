@@ -22,6 +22,8 @@ interface Candidate {
     discount: number;
     total: number;
     items: Array<{ quantity: number; name: string; extras: string[] }>;
+    /** Nome no pedido, quando não é o mesmo do pedido que fica (o telefone é igual). */
+    other_name: string | null;
     problem: string | null;
 }
 
@@ -176,6 +178,14 @@ export function MergeOrdersDialog({ order, preselectId = null, onClose, onMerged
                                             </li>
                                         ))}
                                     </ul>
+                                    {c.other_name && (
+                                        <p className="mt-2 flex items-start gap-1.5 text-xs font-medium text-warning-text">
+                                            <CircleAlert className="mt-px size-3.5 shrink-0" />
+                                            <span className="min-w-0 break-words">
+                                                Este pedido está no nome de {c.other_name}. Confirme que é a mesma pessoa antes de juntar.
+                                            </span>
+                                        </p>
+                                    )}
                                     {c.problem && (
                                         <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-warning-text">
                                             <CircleAlert className="size-3.5 shrink-0" />

@@ -5,7 +5,11 @@
  * para exportar e apagar (Ferramentas → Exportar/Apagar dados pessoais),
  * do núcleo, do PRO e das extensões.
  *
- * O WordPress procura a pessoa pelo e-mail; o painel parte da ficha. Nos dois
+ * O WordPress procura a pessoa pelo e-mail; o painel parte da ficha. O e-mail
+ * da ficha pode ter sido digitado por qualquer um num pedido com o telefone de
+ * outra pessoa, e responder a ele entregaria (ou apagaria) os dados do dono do
+ * telefone. Por isso, pelo e-mail só vale a ficha com o e-mail confirmado pela
+ * equipe (Clientes → a ficha → Editar); as outras viram um aviso. Nos dois
  * casos sai daqui o mesmo cliente (subject*()): fichas, telefones, e-mails,
  * nomes e aparelhos. Quem guarda dado de cliente recebe esse array e cuida só
  * das próprias tabelas, por um registro único (handlers()):
@@ -365,7 +369,17 @@ final class Privacy {
 	public static function erase( $email, $page = 1 ): array {
 		$subject = self::subject( is_string( $email ) ? $email : '' );
 		if ( null === $subject ) {
-			return self::eraseResult( array() );
+			$waiting = self::customers( sanitize_email( is_string( $email ) ? $email : '' ), false );
+			if ( empty( $waiting ) ) {
+				return self::eraseResult( array() );
+			}
+			$who = implode( ', ', array_map( static fn ( array $c ): string => trim( $c['name'] . ' ' . Phone::format( (string) $c['phone'] ) ), $waiting ) );
+			return self::eraseResult(
+				array(
+					'items_retained' => 1,
+					'messages'       => array( sprintf( 'Nada foi apagado: o e-mail está na ficha de %s, mas foi digitado num pedido e a loja ainda não confirmou que é dessa pessoa. Fale com ela pelo telefone da ficha. Se for, abra Clientes no painel do DROPE Delivery, edite a ficha, marque o e-mail como confirmado e apague de novo.', $who ) ),
+				)
+			);
 		}
 		$left = empty( self::openOrders( $subject ) ) ? self::leftBehind( $subject ) : array();
 		if ( ! empty( $left ) ) {
@@ -411,6 +425,9 @@ final class Privacy {
 
 		$customers = self::customers( $email );
 		if ( empty( $customers ) ) {
+			if ( 1 === $page && ! empty( self::customers( $email, false ) ) ) {
+				$done['data'][] = self::waitingItem();
+			}
 			return $done;
 		}
 		$ids  = array_map( static fn ( array $c ): int => (int) $c['id'], $customers );
@@ -438,7 +455,7 @@ final class Privacy {
 	// ── Busca ───────────────────────────────────────────────────────────────
 
 	/**
-	 * O cliente pelo e-mail (da ficha ou da conta do WordPress ligada a ela).
+	 * O cliente pelo e-mail confirmado da ficha.
 	 * É o que o PRO e as extensões recebem para exportar e apagar.
 	 *
 	 * @return array{email: string, customer_ids: int[], phone_keys: string[], phones: string[], emails: string[], user_ids: int[], names: string[], device_ids: string[]}|null
@@ -549,14 +566,39 @@ final class Privacy {
 		return $subject;
 	}
 
-	/** Fichas com este e-mail ou ligadas à conta do WordPress que tem este e-mail. */
-	private static function customers( string $email ): array {
-		$user = get_user_by( 'email', $email );
-		$q    = DB::query( 'customers' )->where( 'email', $email );
-		if ( $user instanceof \WP_User ) {
-			$q->orWhere( 'user_id', (int) $user->ID );
+	/**
+	 * Fichas com este e-mail confirmado pela equipe. Com $confirmed false: as que
+	 * têm o e-mail (ou a conta do WordPress dele) só porque um pedido trouxe.
+	 */
+	private static function customers( string $email, bool $confirmed = true ): array {
+		if ( '' === $email ) {
+			return array();
+		}
+		$q = DB::query( 'customers' )->where( 'email', $email );
+		if ( $confirmed ) {
+			$q->where( 'email_confirmed', 1 );
+		} else {
+			$user = get_user_by( 'email', $email );
+			if ( $user instanceof \WP_User ) {
+				$q->orWhere( 'user_id', (int) $user->ID );
+			}
 		}
 		return $q->orderBy( 'id' )->limit( self::MAX_CUSTOMERS )->get();
+	}
+
+	/** No arquivo de quem pediu, sem nenhum dado da ficha: quem pediu ainda não provou ser o cliente. */
+	private static function waitingItem(): array {
+		return array(
+			'group_id'          => 'drope-delivery-customer',
+			'group_label'       => 'Cliente da loja',
+			'group_description' => 'Ficha do cliente na loja (DROPE Delivery).',
+			'item_id'           => 'drope-delivery-customer-waiting',
+			'data'              => self::pairs(
+				array(
+					'Falta confirmar' => 'Este e-mail foi informado num pedido da loja, mas ainda não foi confirmado como sendo do cliente. Fale com a loja pelo telefone usado nos pedidos. Depois que ela confirmar o e-mail na ficha (Clientes, no painel do DROPE Delivery), a exportação traz os dados.',
+				)
+			),
+		);
 	}
 
 	/** Uma página de pedidos (do telefone da ficha ou ligados a ela), já no formato do WordPress. */

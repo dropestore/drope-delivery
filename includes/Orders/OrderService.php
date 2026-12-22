@@ -34,6 +34,7 @@ use DropeDelivery\Realtime\Pulse;
 use DropeDelivery\Support\Date;
 use DropeDelivery\Support\Money;
 use DropeDelivery\Support\Phone;
+use DropeDelivery\Wallet\Identity;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -103,6 +104,7 @@ final class OrderService {
 								'email'     => isset( $customer['email'] ) && is_email( (string) $customer['email'] ) ? (string) $customer['email'] : null,
 								'address'   => 'delivery' === $quote->orderType ? $quote->address : null,
 								'user_id'   => isset( $data['user_id'] ) ? (int) $data['user_id'] : null,
+								'verified'  => ! empty( $data['customer_verified'] ) || Identity::proven( $phone, (string) ( $data['device_id'] ?? '' ) ),
 							)
 						) ?: null;
 					}

@@ -50,6 +50,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -75,6 +76,8 @@ interface CustomerData {
     phone: string;
     name: string;
     email: string | null;
+    /** A equipe confirmou que o e-mail é do cliente (sem isso, as ferramentas de dados pessoais do WordPress não usam a ficha). */
+    email_confirmed: boolean;
     notes: string | null;
     total_orders: number;
     paid_orders: number;
@@ -230,6 +233,7 @@ export default function CustomerShow({ customer, addresses, orders, credits = []
     // ── Editar cliente ──
     const [editOpen, setEditOpen] = useState(false);
     const [form, setForm] = useState({ name: '', phone: '', email: '', notes: '' });
+    const [confirmEmail, setConfirmEmail] = useState(false);
     const [errors, setErrors] = useState<Partial<Record<EditField, string>>>({});
     const [saving, setSaving] = useState(false);
 
@@ -241,6 +245,7 @@ export default function CustomerShow({ customer, addresses, orders, credits = []
             email: customer.email ?? '',
             notes: customer.notes ?? '',
         });
+        setConfirmEmail(false);
         setErrors({});
         setEditOpen(true);
     }
@@ -250,12 +255,16 @@ export default function CustomerShow({ customer, addresses, orders, credits = []
         setErrors((e) => ({ ...e, [field]: undefined }));
     }
 
+    // E-mail que veio de um pedido (qualquer um digita): a equipe confirma antes de ele valer para exportar ou apagar os dados.
+    const askEmail = !!customer.email && !customer.email_confirmed && form.email.trim() === customer.email;
+
     function submitEdit() {
         // Só o que mudou: editar só a observação não "trava" o nome.
-        const payload: Partial<Record<EditField, string | null>> = {};
+        const payload: Partial<Record<EditField, string | null>> & { email_confirmed?: boolean } = {};
         if (form.name.trim() !== customer.name) payload.name = form.name.trim();
         if (digits(form.phone) !== digits(customer.phone)) payload.phone = form.phone.trim();
         if (form.email.trim() !== (customer.email ?? '')) payload.email = form.email.trim() || null;
+        else if (askEmail && confirmEmail) payload.email_confirmed = true;
         if (form.notes.trim() !== (customer.notes ?? '')) payload.notes = form.notes.trim() || null;
 
         if (Object.keys(payload).length === 0) {
@@ -907,6 +916,18 @@ export default function CustomerShow({ customer, addresses, orders, credits = []
                                 placeholder="cliente@email.com"
                             />
                         </Field>
+                        {askEmail && (
+                            <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-subtle px-3.5 py-3">
+                                <Switch size="sm" className="mt-0.5" checked={confirmEmail} onCheckedChange={setConfirmEmail} aria-label="E-mail confirmado" />
+                                <span className="min-w-0 text-sm">
+                                    <span className="block font-medium text-foreground">Confirmei que este e-mail é do cliente</span>
+                                    <span className="mt-0.5 block text-muted-foreground">
+                                        Ele foi digitado num pedido. O WordPress só exporta ou apaga dados pessoais pelo e-mail depois que você confirmar com
+                                        o cliente, pelo telefone.
+                                    </span>
+                                </span>
+                            </label>
+                        )}
                         <Field
                             label="Observações"
                             htmlFor="customer_notes"

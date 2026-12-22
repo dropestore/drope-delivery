@@ -26,7 +26,7 @@ export interface SavedOrder {
     cart: { product_id: number; quantity: number; options: { option_id: number; quantity: number }[]; observation?: string }[];
     saved_at: number;
     /** A loja juntou este pedido a outro (o acompanhamento segue por ele). */
-    merged_into?: { number: number; token: string } | null;
+    merged_into?: { number: number; token: string | null } | null;
 }
 
 export interface Flash {
@@ -35,10 +35,10 @@ export interface Flash {
     text: string;
 }
 
-/** Pedido juntado a outro: { order_number, token } do pedido que ficou (só isso vem do servidor). */
+/** Pedido juntado a outro: o número do que ficou e o token dele, que só vem quando os dois são deste aparelho. */
 export interface MergedInto {
     order_number: number;
-    token: string;
+    token: string | null;
 }
 
 /** Erro 404 order_merged da REST → para onde o pedido foi (ou null). */
@@ -47,7 +47,7 @@ export function mergedInto(error: unknown): MergedInto | null {
     const into = (error.data as { merged_into?: Partial<MergedInto> } | null)?.merged_into;
     const token = String(into?.token ?? '').toLowerCase();
     const number = Number(into?.order_number ?? 0);
-    return isUuid(token) && number > 0 ? { order_number: number, token } : null;
+    return number > 0 ? { order_number: number, token: isUuid(token) ? token : null } : null;
 }
 
 function statusOf(order: PublicOrder): SavedOrder['status'] {

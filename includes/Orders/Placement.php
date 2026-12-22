@@ -362,6 +362,8 @@ final class Placement {
 			$quote,
 			array(
 				'customer'           => (array) $ctx['customer'],
+				// Balcão e WhatsApp: a equipe ou o próprio número. Na loja o telefone é só digitado: quem prova é o aparelho.
+				'customer_verified'  => self::CHANNEL_WEB !== $ctx['channel'],
 				'user_id'            => $ctx['user_id'],
 				'source'             => $ctx['source'],
 				'created_by'         => $ctx['created_by'],

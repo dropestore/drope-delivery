@@ -4,7 +4,7 @@
  * As telas falam em caminhos virtuais ("/dashboard/coupons/12"), como no SaaS.
  * Aqui eles viram chamadas à REST API do WordPress:
  *
- *   GET  /wp-json/drope-delivery/v1/panel?path=/dashboard/coupons&page=2
+ *   GET  /wp-json/drope-delivery/v1/panel?path=/dashboard/coupons&screen_query=page%3D2
  *   POST /wp-json/drope-delivery/v1/panel  { method, path, data, query }
  *
  * Autenticação: cookie do WordPress + X-WP-Nonce. Nonce vencido (aba aberta
@@ -79,12 +79,35 @@ async function refreshNonce(): Promise<string | null> {
 }
 
 /**
+ * Parâmetros que mudam a rota ou o verbo da REST do WordPress. O PHP troca
+ * espaço, ponto e "[" por "_" no nome, ignora espaços no começo e corta no
+ * byte nulo ("rest.route" vira "rest_route"), então a conferência faz o mesmo.
+ */
+const RESERVED = /^(rest_route|_method|_envelope|_jsonp)/;
+
+function withoutReserved(qs: string): string {
+    return qs
+        .split('&')
+        .filter((pair) => {
+            let name = pair.split('=', 1)[0].replace(/\+/g, ' ');
+            try {
+                name = decodeURIComponent(name);
+            } catch {
+                return false;
+            }
+            return !RESERVED.test(name.split('\0', 1)[0].replace(/^ +/, '').replace(/[ .[]/g, '_'));
+        })
+        .join('&');
+}
+
+/**
  * Junta uma rota à raiz da REST. Funciona com links permanentes
  * (/wp-json/drope-delivery/v1/) e sem eles (index.php?rest_route=/drope-delivery/v1/).
  */
 export function joinRest(root: string, route: string): string {
     if (/^https?:\/\//.test(route)) return route;
-    const [path, qs] = route.replace(/^\//, '').split(/\?(.*)/s, 2);
+    const [path, raw] = route.replace(/^\//, '').split(/\?(.*)/s, 2);
+    const qs = raw ? withoutReserved(raw) : '';
     const base = root.replace(/\/?$/, '/') + path;
     if (!qs) return base;
     return base + (root.includes('?') ? '&' : '?') + qs;
@@ -180,8 +203,10 @@ export async function panelRequest(
     const m = method.toUpperCase();
 
     if (m === 'GET') {
+        // A query da tela vem do endereço (depois do #), que qualquer link pode trazer. Ela vai fechada num
+        // parâmetro só: solta na URL, "rest_route" e "_method" fariam o WordPress atender outra rota com o nonce daqui.
         const qs = buildQuery({ ...query, ...((data as Record<string, unknown>) ?? {}) });
-        return restFetch(`panel?path=${encodeURIComponent(path)}${qs ? '&' + qs : ''}`, { method: 'GET', headers: extraHeaders });
+        return restFetch(`panel?path=${encodeURIComponent(path)}${qs ? '&screen_query=' + encodeURIComponent(qs) : ''}`, { method: 'GET', headers: extraHeaders });
     }
 
     if (data instanceof FormData) {

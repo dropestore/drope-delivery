@@ -4,7 +4,7 @@ Tags: delivery, restaurante, cardápio digital, pedidos online, pdv
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,7 +111,7 @@ Pedidos, cardápio, clientes, cupons e configurações ficam no banco de dados. 
 
 = Como atendo um pedido de exclusão de dados (LGPD)? =
 
-O plugin participa das ferramentas de privacidade do WordPress: sugere um texto para a sua política (Configurações → Privacidade) e inclui os dados do cliente em Ferramentas → Exportar dados pessoais e Ferramentas → Apagar dados pessoais. O cliente é achado pelo e-mail do cadastro ou pela conta do WordPress ligada a ele. Se o pedido veio pelo telefone, use "Apagar dados pessoais" na ficha do cliente. Os pedidos continuam nos relatórios, sem dizer de quem são. O saldo não usado e a saída das promoções são mantidos, e o plugin diz o que ficou e por quê.
+O plugin participa das ferramentas de privacidade do WordPress: sugere um texto para a sua política (Configurações → Privacidade) e inclui os dados do cliente em Ferramentas → Exportar dados pessoais e Ferramentas → Apagar dados pessoais. O cliente é achado pelo e-mail do cadastro, depois que a loja confirma na ficha que o e-mail é mesmo dele (um e-mail digitado num pedido não prova isso). Se o pedido veio pelo telefone, use "Apagar dados pessoais" na ficha do cliente. Os pedidos continuam nos relatórios, sem dizer de quem são. O saldo não usado e a saída das promoções são mantidos, e o plugin diz o que ficou e por quê.
 
 = Onde está o código-fonte dos arquivos compilados? =
 
@@ -167,12 +167,26 @@ Só a versão do plugin e a do WordPress são enviadas, no User-Agent ("DROPE De
 
 == Changelog ==
 
+= 3.0.1 =
+Atualização de segurança. Atualize assim que puder.
+
+* Segurança: um link preparado por outra pessoa podia fazer o painel, aberto por um administrador, executar ações no site, até criar outro administrador.
+* Segurança: o texto do botão do carrinho e os shortcodes antigos convertidos pelo importador não podem mais virar código na página.
+* Segurança: um pedido feito com o telefone de outra pessoa não muda mais o nome, o e-mail nem os endereços da ficha dela.
+* Privacidade: exportar e apagar dados pelo e-mail só valem para o e-mail que a loja confirmou na ficha do cliente (Clientes → Editar).
+* Privacidade: ao juntar pedidos, o link do outro pedido só aparece para quem fez os dois no mesmo aparelho. O painel avisa quando os nomes são diferentes.
+
+Obrigado a Erik Debye (https://patchstack.com/database/researchers/b0c91d02-c8d7-4095-b316-b3eed0a60813), que encontrou e relatou essas falhas com responsabilidade.
+
 = 3.0.0 =
 * O DROPE Delivery foi refeito do zero: loja, gestor de pedidos, PDV e painel novos.
 * Tabelas próprias, prontas para milhares de pedidos, e rede de sites (multisite).
 * Os recursos pagos ficam no DROPE Delivery PRO e em extensões separadas, com uma licença por loja.
 
 == Upgrade Notice ==
+
+= 3.0.1 =
+Atualização de segurança importante: corrige uma falha que permitia, com um link preparado, criar um administrador no site. Atualize agora.
 
 = 3.0.0 =
 Versão refeita do zero: faça um backup antes. Os dados do 2.x continuam no banco, e um aviso no painel importa tudo. Pagamento online, taxa por distância, estoque e etiquetas agora são do DROPE Delivery PRO. Os avisos de pedido no WhatsApp usam o Drope CRM.

@@ -15,6 +15,7 @@ namespace DropeDelivery\Orders\Http;
 
 use DropeDelivery\Database\DB;
 use DropeDelivery\Http\Rest\RestApi;
+use DropeDelivery\Orders\OrderMerge;
 use DropeDelivery\Orders\Orders;
 use DropeDelivery\Orders\Placement;
 use DropeDelivery\Orders\PlacementException;
@@ -147,7 +148,7 @@ final class StoreController {
 		}
 		$row = Orders::findByToken( self::routeToken( $request ) );
 		if ( null === $row ) {
-			// Juntado a outro pela loja: 404 com só o número e o token do destino.
+			// Juntado a outro pela loja: 404 com o número do destino (e o token, só para o mesmo aparelho).
 			$into = self::mergedInto( self::routeToken( $request ) );
 			if ( null !== $into ) {
 				$response = self::error( 'order_merged', sprintf( 'Este pedido foi juntado ao pedido nº %d.', $into['order_number'] ), 404 );
@@ -161,11 +162,12 @@ final class StoreController {
 
 	/**
 	 * Pedido que a loja juntou a outro (OrderMerge): para onde ele foi. Segue
-	 * a cadeia (A → B → C, até 5 saltos) até um pedido que ainda existe. Só o
-	 * número e o token do destino: a junção é sempre do mesmo cliente e o
-	 * aviso ao vivo (Pulse) do pedido de origem já leva esse token.
+	 * a cadeia (A → B → C, até 5 saltos) até um pedido que ainda existe. O
+	 * token do destino abre o nome, o endereço e os itens dele, e a loja junta
+	 * pelo telefone, que é só digitado: ele só sai quando os dois pedidos são
+	 * do mesmo aparelho (OrderMerge::sameDevice). Senão, só o número.
 	 *
-	 * @return array{order_number:int, token:string}|null
+	 * @return array{order_number:int, token?:string}|null
 	 */
 	private static function mergedInto( string $token ): ?array {
 		$token = strtolower( trim( $token ) );
@@ -173,15 +175,17 @@ final class StoreController {
 			return null;
 		}
 
-		$columns = array( 'id', 'token', 'order_number', 'merged_into_id', 'deleted_at' );
+		$columns = array( 'id', 'token', 'order_number', 'merged_into_id', 'deleted_at', 'device_id' );
 		$row     = DB::query( 'orders' )->select( ...$columns )->where( 'token', $token )->first();
+		$origin  = $row;
 		for ( $hop = 0; $hop < 5 && null !== $row && ! empty( $row['merged_into_id'] ); $hop++ ) {
 			$row = DB::query( 'orders' )->select( ...$columns )->where( 'id', (int) $row['merged_into_id'] )->first();
 			if ( null !== $row && empty( $row['deleted_at'] ) ) {
-				return array(
-					'order_number' => (int) $row['order_number'],
-					'token'        => (string) $row['token'],
-				);
+				$into = array( 'order_number' => (int) $row['order_number'] );
+				if ( OrderMerge::sameDevice( $origin, $row ) ) {
+					$into['token'] = (string) $row['token'];
+				}
+				return $into;
 			}
 		}
 		return null;

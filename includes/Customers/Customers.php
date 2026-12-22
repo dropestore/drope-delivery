@@ -17,6 +17,7 @@
 namespace DropeDelivery\Customers;
 
 use DropeDelivery\Database\DB;
+use DropeDelivery\Database\Migrator;
 use DropeDelivery\Http\Panel\HttpException;
 use DropeDelivery\Support\Date;
 use DropeDelivery\Support\Phone;
@@ -43,7 +44,13 @@ final class Customers {
 	 * O nome acompanha o último pedido, a não ser que o lojista tenha editado
 	 * o nome no painel. E-mail e usuário só são trocados por valores novos.
 	 *
-	 * @param array $data {name, phone, phone_key, email?:?string, address?:?array, user_id?:?int}
+	 * verified: quem mandou os dados é a equipe ou provou ser o dono do telefone?
+	 * Na loja o telefone é só digitado, então o pedido de um aparelho que ainda
+	 * não provou (Wallet\Identity::proven) manda false: a ficha nova nasce com os
+	 * dados dele, mas numa ficha que já existe nada é trocado (nem endereço
+	 * entra). O pedido guarda o que foi digitado, com ou sem a prova.
+	 *
+	 * @param array $data {name, phone, phone_key, email?:?string, address?:?array, user_id?:?int, verified?:bool (padrão true)}
 	 */
 	public static function upsertFromOrder( array $data ): int {
 		return self::upsert( $data, true )['id'];
@@ -83,6 +90,7 @@ final class Customers {
 
 		$email  = isset( $data['email'] ) && is_string( $data['email'] ) && is_email( trim( $data['email'] ) ) ? mb_substr( sanitize_email( trim( $data['email'] ) ), 0, 190 ) : null;
 		$userId = isset( $data['user_id'] ) && (int) $data['user_id'] > 0 ? (int) $data['user_id'] : null;
+		$proven = (bool) ( $data['verified'] ?? true );
 		$now    = DB::now();
 
 		$p     = DB::literal( substr( $phone, 0, 20 ) );
@@ -95,16 +103,23 @@ final class Customers {
 
 		// Uma instrução só (sem corrida entre "existe?" e "insere"): o índice
 		// único de phone_key decide. LAST_INSERT_ID(id) devolve o id da linha
-		// atualizada também.
+		// atualizada também. O e-mail trocado por um pedido deixa de estar
+		// confirmado (a comparação vem antes da troca: o MySQL segue a ordem).
+		$unconfirm = Migrator::version() >= 7 ? "email_confirmed = IF({$e} IS NULL OR email <=> {$e}, email_confirmed, 0)," : ''; // coluna do banco 7
+		$update    = $proven
+			? "phone = {$p},
+				name = IF(name_locked = 1 OR {$n} = '', name, {$n}),
+				{$unconfirm}
+				email = COALESCE({$e}, email),
+				user_id = COALESCE({$u}, user_id),"
+			: "name = IF(name_locked = 1 OR name <> '', name, {$n}),";
+
 		$affected = DB::statement(
 			"INSERT INTO `{$table}` (phone, phone_key, name, email, user_id, created_at, updated_at)
 			VALUES ({$p}, {$k}, {$n}, {$e}, {$u}, {$t}, {$t})
 			ON DUPLICATE KEY UPDATE
 				id = LAST_INSERT_ID(id),
-				phone = {$p},
-				name = IF(name_locked = 1 OR {$n} = '', name, {$n}),
-				email = COALESCE({$e}, email),
-				user_id = COALESCE({$u}, user_id),
+				{$update}
 				updated_at = {$t}"
 		);
 
@@ -119,11 +134,10 @@ final class Customers {
 			);
 		}
 
-		if ( isset( $data['address'] ) && is_array( $data['address'] ) ) {
+		$created = 1 === $affected;
+		if ( ( $proven || $created ) && isset( $data['address'] ) && is_array( $data['address'] ) ) {
 			self::rememberAddress( $id, $data['address'] );
 		}
-
-		$created = 1 === $affected;
 		if ( $notify ) {
 			DB::afterCommit(
 				static function () use ( $id, $created ): void {
@@ -486,6 +500,7 @@ final class Customers {
 						'email'   => ! empty( $current['email'] ) ? $current['email'] : ( $other['email'] ?? null ),
 						'user_id' => ! empty( $current['user_id'] ) ? $current['user_id'] : ( $other['user_id'] ?? null ),
 					);
+					$extra['email_confirmed'] = (int) ( ( ! empty( $current['email'] ) ? $current : $other )['email_confirmed'] ?? 0 );
 					if ( '' === trim( (string) $current['name'] ) && '' !== trim( (string) $other['name'] ) ) {
 						$extra['name'] = $other['name'];
 					}

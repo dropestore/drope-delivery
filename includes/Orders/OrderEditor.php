@@ -460,14 +460,7 @@ final class OrderEditor {
 
 				// Endereço de entrega novo fica guardado para o próximo pedido do cliente (como em changeType).
 				if ( $addressChanged && '' !== (string) $row['customer_phone'] && class_exists( Customers::class ) ) {
-					Customers::upsertFromOrder(
-						array(
-							'name'      => (string) $row['customer_name'],
-							'phone'     => (string) $row['customer_phone'],
-							'phone_key' => (string) $row['customer_phone_key'],
-							'address'   => $address,
-						)
-					);
+					self::rememberAddress( $row, $address );
 				}
 
 				$before = array(
@@ -812,14 +805,7 @@ final class OrderEditor {
 
 				// Endereço de entrega fica guardado para o próximo pedido do cliente.
 				if ( null !== $address && '' !== (string) $row['customer_phone'] && class_exists( Customers::class ) ) {
-					Customers::upsertFromOrder(
-						array(
-							'name'      => (string) $row['customer_name'],
-							'phone'     => (string) $row['customer_phone'],
-							'phone_key' => (string) $row['customer_phone_key'],
-							'address'   => $address,
-						)
-					);
+					self::rememberAddress( $row, $address );
 				}
 
 				OrderService::addEvent(
@@ -1262,5 +1248,26 @@ final class OrderEditor {
 	/** "R$ 12,50" (para mensagens). */
 	public static function money( int $cents ): string {
 		return Money::format( $cents );
+	}
+
+	/**
+	 * Endereço que a equipe pôs no pedido fica guardado para o próximo. O nome do
+	 * pedido não vai para a ficha: ele é o que foi digitado na loja, e o telefone
+	 * pode ser de outra pessoa.
+	 */
+	private static function rememberAddress( array $row, array $address ): void {
+		$customer = Customers::findByPhone( (string) $row['customer_phone'] );
+		if ( null !== $customer ) {
+			Customers::rememberAddress( $customer['id'], $address );
+			return;
+		}
+		Customers::upsertFromOrder(
+			array(
+				'name'      => (string) $row['customer_name'],
+				'phone'     => (string) $row['customer_phone'],
+				'phone_key' => (string) $row['customer_phone_key'],
+				'address'   => $address,
+			)
+		);
 	}
 }

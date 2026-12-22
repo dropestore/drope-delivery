@@ -127,6 +127,7 @@ final class CustomerController {
 			'phone'                => (string) $row['phone'],
 			'name'                 => '' !== (string) $row['name'] ? (string) $row['name'] : 'Cliente',
 			'email'                => ! empty( $row['email'] ) ? (string) $row['email'] : null,
+			'email_confirmed'      => ! empty( $row['email'] ) && ! empty( $row['email_confirmed'] ),
 			'notes'                => ! empty( $row['notes'] ) ? (string) $row['notes'] : null,
 			'total_orders'         => $orders,
 			'paid_orders'          => self::paidCount( $key ),
@@ -270,6 +271,7 @@ final class CustomerController {
 			array(
 				'name'  => 'sometimes|string|min:2|max:120',
 				'email' => 'sometimes|nullable|email|max:190',
+				'email_confirmed' => 'sometimes|boolean',
 				'notes' => 'sometimes|nullable|text|max:' . Customers::NOTES_MAX,
 				'phone' => 'sometimes|string|max:30',
 			),
@@ -285,7 +287,10 @@ final class CustomerController {
 			$update['name_locked'] = 1; // pedidos novos não trocam mais o nome que o lojista escolheu.
 		}
 		if ( array_key_exists( 'email', $data ) ) {
-			$update['email'] = $data['email'] ?: null;
+			$update['email']           = $data['email'] ?: null;
+			$update['email_confirmed'] = $data['email'] ? 1 : 0; // a equipe digitou: é o e-mail do cliente.
+		} elseif ( ! empty( $data['email_confirmed'] ) && ! empty( $row['email'] ) ) {
+			$update['email_confirmed'] = 1;
 		}
 		if ( array_key_exists( 'notes', $data ) ) {
 			$update['notes'] = null !== $data['notes'] && '' !== $data['notes'] ? $data['notes'] : null;

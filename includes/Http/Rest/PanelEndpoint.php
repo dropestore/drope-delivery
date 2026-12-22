@@ -2,7 +2,7 @@
 /**
  * Porta única do painel na REST API do WordPress:
  *
- *   GET  /wp-json/drope-delivery/v1/panel?path=/dashboard/coupons&page=2
+ *   GET  /wp-json/drope-delivery/v1/panel?path=/dashboard/coupons&screen_query=page%3D2
  *   POST /wp-json/drope-delivery/v1/panel  {"method":"put","path":"/dashboard/coupons/12","data":{...}}
  *
  * Autenticação: cookie do WordPress + cabeçalho X-WP-Nonce (padrão da REST
@@ -55,7 +55,11 @@ final class PanelEndpoint {
 
 	public static function handleGet( \WP_REST_Request $rest ): \WP_REST_Response {
 		$params = $rest->get_query_params();
-		$path   = self::cleanPath( (string) ( $params['path'] ?? '/dashboard' ) );
+		$path   = self::cleanPath( is_string( $params['path'] ?? null ) ? $params['path'] : '/dashboard' );
+		// A query da tela vem fechada num parâmetro só (src/admin/lib/panel.ts). Solta na URL ainda vale (?path=...&page=2).
+		if ( isset( $params['screen_query'] ) && is_string( $params['screen_query'] ) ) {
+			wp_parse_str( $params['screen_query'], $params );
+		}
 		unset( $params['path'], $params['_locale'], $params['rest_route'], $params['_wpnonce'] );
 
 		return self::run( new Request( 'GET', $path, self::cleanArray( $params ), array(), $rest ) );

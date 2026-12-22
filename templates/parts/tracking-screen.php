@@ -124,8 +124,8 @@ $dd_details = static function ( bool $dd_fresh ) use ( $dd_sfx ): void {
 	<div class="dd-empty dd-track__merged" dd-show="errorKind === 'merged' && merged && !order">
 		<span class="dd-empty__icon" aria-hidden="true"><?php Icons::e( 'orders', '', 1.75 ); ?></span>
 		<p class="dd-empty__title" dd-text="merged ? 'Este pedido foi juntado ao pedido nº ' + merged.order_number : ''"></p>
-		<p class="dd-muted">A loja juntou os seus pedidos em um só. Acompanhe tudo pelo pedido de destino.</p>
-		<button type="button" class="dd-btn dd-btn--primary" dd-on:click="openMerged()" dd-text="merged ? 'Ver pedido nº ' + merged.order_number : 'Ver pedido'">Ver pedido</button>
+		<p class="dd-muted" dd-text="merged && merged.token ? 'A loja juntou os seus pedidos em um só. Acompanhe tudo pelo pedido de destino.' : 'A loja juntou os pedidos em um só. Acompanhe pelo link do outro pedido ou fale com a loja.'"></p>
+		<button type="button" class="dd-btn dd-btn--primary" dd-show="merged && merged.token" dd-on:click="openMerged()" dd-text="merged ? 'Ver pedido nº ' + merged.order_number : 'Ver pedido'">Ver pedido</button>
 	</div>
 
 	<div class="dd-empty" dd-show="errorKind && errorKind !== 'merged' && !order">

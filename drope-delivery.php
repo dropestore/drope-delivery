@@ -3,7 +3,7 @@
  * Plugin Name:       DROPE Delivery
  * Plugin URI:        https://dropestore.com/downloads/drope-delivery/
  * Description:       Delivery completo no seu WordPress: loja online com o seu link, gestor de pedidos e PDV, Pix com a sua chave, pagamento na entrega, cupons de desconto e integração com o Drope CRM.
- * Version:           3.0.0
+ * Version:           3.0.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            DROPE
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DROPE_DELIVERY_VERSION', '3.0.0' );
+define( 'DROPE_DELIVERY_VERSION', '3.0.1' );
 define( 'DROPE_DELIVERY_FILE', __FILE__ );
 define( 'DROPE_DELIVERY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DROPE_DELIVERY_URL', plugin_dir_url( __FILE__ ) );

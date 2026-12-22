@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 final class Schema {
 
 	/** Suba a cada mudança nas tabelas ou nas migrações de dados abaixo. */
-	public const VERSION = 6;
+	public const VERSION = 7;
 
 	/** Nomes (sem prefixo) das tabelas do núcleo. */
 	public static function tableNames(): array {
@@ -378,6 +378,7 @@ final class Schema {
 				phone_key varchar(11) NOT NULL,
 				name varchar(120) NOT NULL DEFAULT '',
 				email varchar(190) NULL,
+				email_confirmed tinyint(1) NOT NULL DEFAULT 0,
 				user_id bigint(20) unsigned NULL,
 				orders_count int(11) NOT NULL DEFAULT 0,
 				total_spent bigint(20) NOT NULL DEFAULT 0,

@@ -8,8 +8,8 @@
  * REST quando o número de revisão muda. Sem pulso: REST a cada 15 s.
  *
  * Pedido que a loja juntou a outro: a REST responde 404 order_merged com só
- * o número e o token do pedido que ficou (o mesmo cliente); a tela avisa e
- * leva até ele.
+ * o número do pedido que ficou; a tela avisa. Se os dois saíram do mesmo
+ * aparelho, vem também o token, e a tela leva até ele.
  */
 import { renderPix, renewPix, type PixView } from '../payments';
 import type { PublicOrder, StoreStage } from '../types';
@@ -647,7 +647,7 @@ export function ddTracking(options: { page?: boolean; token?: string } = {}) {
         /** "Ver pedido nº X": acompanhamento do pedido que ficou com os itens. */
         openMerged() {
             const into = this.merged;
-            if (!into) return;
+            if (!into?.token) return;
             if (this.page) {
                 window.location.href = this.urlFor(into.token);
                 return;
